@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+celery
+redis
+pydantic-settings
+httpx
+feedparser
+edge-tts
+

@@ -1,0 +1,108 @@
+name: TechPulse AI CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: "Trigger full EAS Android APK preview build"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+jobs:
+  backend-tests:
+    name: Backend API & Pipeline Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  mobile-check:
+    name: Mobile TypeScript Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+  ota-update:
+    name: Publish Expo OTA Update (No Reinstall)
+    needs: [backend-tests, mobile-check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - uses: expo/expo-github-action@v8
+        if: ${{ secrets.EXPO_TOKEN != '' }}
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install mobile dependencies
+        if: ${{ secrets.EXPO_TOKEN != '' }}
+        run: npm ci
+      - name: Publish OTA update to preview channel
+        if: ${{ secrets.EXPO_TOKEN != '' }}
+        run: eas update --branch preview --message "CI auto-update (${{ github.sha }})" --non-interactive
+      - name: Notice if EXPO_TOKEN secret is not yet added
+        if: ${{ secrets.EXPO_TOKEN == '' }}
+        run: echo "Add EXPO_TOKEN repository secret in GitHub Settings to enable automatic OTA updates."
+
+  android-apk:
+    name: Build Standalone Android APK (Preview)
+    needs: [backend-tests, mobile-check]
+    if: github.event_name == 'workflow_dispatch' && inputs.build_apk == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install mobile dependencies
+        run: npm ci
+      - name: Build Android APK
+        run: eas build --platform android --profile preview --non-interactive

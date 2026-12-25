@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: techpulse
+      POSTGRES_PASSWORD: techpulse_dev_password
+      POSTGRES_DB: techpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  video-engine:
+    build:
+      context: ../video-engine
+    ports:
+      - "4000:4000"
+    volumes:
+      - ../storage:/app/storage
+
+  backend:
+    build:
+      context: ../backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://techpulse:techpulse_dev_password@postgres:5432/techpulse
+      REDIS_URL: redis://redis:6379/0
+      USE_CELERY: "true"
+      VIDEO_ENGINE_URL: http://video-engine:4000
+      STORAGE_DIR: /app/storage
+    volumes:
+      - ../storage:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - video-engine
+
+  worker:
+    build:
+      context: ../backend
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+psycopg://techpulse:techpulse_dev_password@postgres:5432/techpulse
+      REDIS_URL: redis://redis:6379/0
+      USE_CELERY: "true"
+      VIDEO_ENGINE_URL: http://video-engine:4000
+      STORAGE_DIR: /app/storage
+    volumes:
+      - ../storage:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - video-engine
+
+  beat:
+    build:
+      context: ../backend
+    command: celery -A app.workers.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+psycopg://techpulse:techpulse_dev_password@postgres:5432/techpulse
+      REDIS_URL: redis://redis:6379/0
+      USE_CELERY: "true"
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  pgdata:
