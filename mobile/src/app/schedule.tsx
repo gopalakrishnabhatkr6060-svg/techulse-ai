@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Href, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -86,7 +86,7 @@ export default function ScheduleScreen() {
       Alert.alert(
         "Batch Queued",
         `Queued ${res.count} video production job(s).`,
-        [{ text: "Open Studio", onPress: () => router.push("/studio") }, { text: "OK" }]
+        [{ text: "Open Studio", onPress: () => router.push("/studio" as Href) }, { text: "OK" }]
       );
     } catch (err) {
       Alert.alert("Batch Failed", err instanceof Error ? err.message : "Error");

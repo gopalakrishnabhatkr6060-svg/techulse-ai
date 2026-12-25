@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Href, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -329,7 +329,7 @@ export default function StudioScreen() {
                   {job.status === "COMPLETED" && (
                     <Pressable
                       style={styles.watchBtn}
-                      onPress={() => router.push("/library")}
+                      onPress={() => router.push("/library" as Href)}
                     >
                       <Ionicons name="play" size={14} color="#FFFFFF" />
                       <Text style={styles.watchBtnText}>Watch</Text>

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Href, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -102,7 +102,7 @@ export default function Dashboard() {
 
           <Pressable
             style={styles.headerIcon}
-            onPress={() => router.push("/settings")}
+            onPress={() => router.push("/settings" as Href)}
           >
             <Ionicons name="pulse-outline" size={22} color={COLORS.text} />
           </Pressable>
@@ -150,14 +150,14 @@ export default function Dashboard() {
           <View style={styles.heroActions}>
             <Pressable
               style={styles.primaryBtn}
-              onPress={() => router.push("/discover")}
+              onPress={() => router.push("/discover" as Href)}
             >
               <Ionicons name="compass-outline" size={16} color="#FFFFFF" />
               <Text style={styles.primaryBtnText}>Discover News</Text>
             </Pressable>
             <Pressable
               style={styles.secondaryBtn}
-              onPress={() => router.push("/studio")}
+              onPress={() => router.push("/studio" as Href)}
             >
               <Ionicons name="videocam-outline" size={16} color="#C4B5FD" />
               <Text style={styles.secondaryBtnText}>Open Studio</Text>
@@ -231,7 +231,7 @@ export default function Dashboard() {
           <>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Active jobs</Text>
-              <Pressable onPress={() => router.push("/studio")}>
+              <Pressable onPress={() => router.push("/studio" as Href)}>
                 <Text style={styles.linkHint}>VIEW STUDIO</Text>
               </Pressable>
             </View>
@@ -239,7 +239,7 @@ export default function Dashboard() {
               <Pressable
                 key={job.id}
                 style={styles.videoItem}
-                onPress={() => router.push("/studio")}
+                onPress={() => router.push("/studio" as Href)}
               >
                 <ActivityIndicator color={COLORS.blue} size="small" />
                 <View style={{ flex: 1 }}>
@@ -260,7 +260,7 @@ export default function Dashboard() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Research categories</Text>
-          <Pressable onPress={() => router.push("/discover")}>
+          <Pressable onPress={() => router.push("/discover" as Href)}>
             <Text style={styles.linkHint}>BROWSE ALL</Text>
           </Pressable>
         </View>
@@ -270,7 +270,7 @@ export default function Dashboard() {
             <Pressable
               key={category.name}
               style={styles.category}
-              onPress={() => router.push("/discover")}
+              onPress={() => router.push("/discover" as Href)}
             >
               <Ionicons name={category.icon} size={19} color={COLORS.primary} />
               <Text style={styles.categoryText}>{category.short}</Text>
@@ -280,12 +280,12 @@ export default function Dashboard() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Automation schedule</Text>
-          <Pressable onPress={() => router.push("/schedule")}>
+          <Pressable onPress={() => router.push("/schedule" as Href)}>
             <Text style={styles.linkHint}>CONFIGURE</Text>
           </Pressable>
         </View>
 
-        <Pressable style={styles.card} onPress={() => router.push("/schedule")}>
+        <Pressable style={styles.card} onPress={() => router.push("/schedule" as Href)}>
           <View style={styles.rowBetween}>
             <View style={styles.row}>
               <Ionicons name="calendar-outline" color={COLORS.blue} size={22} />
@@ -328,7 +328,7 @@ export default function Dashboard() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Recent videos</Text>
-          <Pressable onPress={() => router.push("/library")}>
+          <Pressable onPress={() => router.push("/library" as Href)}>
             <Text style={styles.linkHint}>{videos.length} IN LIBRARY</Text>
           </Pressable>
         </View>
@@ -348,7 +348,7 @@ export default function Dashboard() {
             <Pressable
               key={video.id}
               style={styles.videoItem}
-              onPress={() => router.push("/library")}
+              onPress={() => router.push("/library" as Href)}
             >
               <Ionicons
                 name="play-circle-outline"

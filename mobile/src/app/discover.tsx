@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Href, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -79,7 +79,7 @@ export default function DiscoverScreen() {
     setCreatingId(story.id);
     try {
       await api.createJob({ story_id: story.id });
-      router.push("/studio");
+      router.push("/studio" as Href);
     } catch (err) {
       Alert.alert("Error", err instanceof Error ? err.message : "Could not queue job");
     } finally {
