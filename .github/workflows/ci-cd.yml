@@ -76,7 +76,7 @@ jobs:
         run: npm ci
       - name: Publish OTA update to preview channel
         if: ${{ secrets.EXPO_TOKEN != '' }}
-        run: eas update --branch preview --message "CI auto-update (${{ github.sha }})" --non-interactive
+        run: eas update --branch preview --environment preview --message "CI auto-update (${{ github.sha }})" --non-interactive
       - name: Notice if EXPO_TOKEN secret is not yet added
         if: ${{ secrets.EXPO_TOKEN == '' }}
         run: echo "Add EXPO_TOKEN repository secret in GitHub Settings to enable automatic OTA updates."

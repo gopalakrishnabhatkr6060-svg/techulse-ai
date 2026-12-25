@@ -22,5 +22,5 @@ if ($BuildApk) {
     npx.cmd eas-cli@latest build --platform android --profile $Branch
 } else {
     Write-Host "3/3 Publishing Expo OTA update (no APK reinstall needed)..." -ForegroundColor Green
-    npx.cmd eas-cli@latest update --branch $Branch --message $Message
+    npx.cmd eas-cli@latest update --branch $Branch --environment $Branch --message $Message --non-interactive
 }
