@@ -34,7 +34,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   mobile-check:
-    name: Mobile TypeScript Check
+    name: Mobile Bundle & TypeScript Check
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,6 +48,8 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - name: Install mobile dependencies
         run: npm ci
+      - name: Export web bundle (generates .expo types)
+        run: npx expo export --platform web --output-dir .tmp-ci
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
@@ -59,6 +61,8 @@ jobs:
     defaults:
       run:
         working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,18 +71,18 @@ jobs:
           cache: "npm"
           cache-dependency-path: mobile/package-lock.json
       - uses: expo/expo-github-action@v8
-        if: ${{ secrets.EXPO_TOKEN != '' }}
+        if: env.EXPO_TOKEN != ''
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Install mobile dependencies
-        if: ${{ secrets.EXPO_TOKEN != '' }}
+        if: env.EXPO_TOKEN != ''
         run: npm ci
       - name: Publish OTA update to preview channel
-        if: ${{ secrets.EXPO_TOKEN != '' }}
+        if: env.EXPO_TOKEN != ''
         run: eas update --branch preview --environment preview --message "CI auto-update (${{ github.sha }})" --non-interactive
       - name: Notice if EXPO_TOKEN secret is not yet added
-        if: ${{ secrets.EXPO_TOKEN == '' }}
+        if: env.EXPO_TOKEN == ''
         run: echo "Add EXPO_TOKEN repository secret in GitHub Settings to enable automatic OTA updates."
 
   android-apk:
