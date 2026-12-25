@@ -116,7 +116,7 @@ class AppSettings(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     voice: Mapped[str] = mapped_column(String(80), default="en-US-AndrewNeural")
     language: Mapped[str] = mapped_column(String(40), default="English")
-    video_template: Mapped[str] = mapped_column(String(80), default="TechPulse Dark 3D")
+    video_template: Mapped[str] = mapped_column(String(80), default="Manim Scientific")
     notifications_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     auto_publish: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(

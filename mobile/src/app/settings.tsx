@@ -30,14 +30,19 @@ const VOICES = [
   "en-GB-RyanNeural",
   "en-IN-PrabhatNeural",
 ];
-const TEMPLATES = ["TechPulse Dark 3D", "Clean Kinetic", "Research Paper"];
+const TEMPLATES = [
+  "Manim Scientific",
+  "TechPulse Dark 3D",
+  "Clean Kinetic",
+  "Research Paper",
+];
 
 export default function SettingsScreen() {
   const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
   const [health, setHealth] = useState<HealthData | null>(null);
   const [voice, setVoice] = useState("en-US-AndrewNeural");
   const [language] = useState("English");
-  const [template, setTemplate] = useState("TechPulse Dark 3D");
+  const [template, setTemplate] = useState("Manim Scientific");
   const [notifications, setNotifications] = useState(true);
   const [autoPublish, setAutoPublish] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -157,7 +162,8 @@ export default function SettingsScreen() {
               </Text>
               <Text style={styles.diagLine}>Queue: {health.queue_mode}</Text>
               <Text style={styles.diagLine}>
-                Remotion: {health.remotion_ready ? "ready" : "fallback mode"} | FFmpeg:{" "}
+                Manim: {health.manim_ready ? "ready" : "not installed"} | Remotion:{" "}
+                {health.remotion_ready ? "ready" : "fallback"} | FFmpeg:{" "}
                 {health.ffmpeg_ready ? "ready" : "missing"}
               </Text>
             </View>

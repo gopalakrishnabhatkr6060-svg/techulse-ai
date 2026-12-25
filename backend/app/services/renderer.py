@@ -7,6 +7,7 @@ from typing import Any
 import httpx
 
 from app.core.config import settings
+from app.services.manim_renderer import render_with_manim
 
 
 def _find_ffmpeg() -> str:
@@ -172,6 +173,20 @@ def render_video_asset(
         "height": 1920,
     }
     props_file.write_text(json.dumps(props, indent=2), encoding="utf-8")
+
+    # 0. Manim Scientific Engine when selected
+    if "manim" in (template or "").lower():
+        try:
+            if render_with_manim(
+                job_id=job_id,
+                props=props,
+                audio_file=audio_file,
+                video_file=video_file,
+                thumb_file=thumb_file,
+            ):
+                return video_rel, thumb_rel, "manim"
+        except Exception:
+            pass
 
     # 1. Optional remote Node.js Remotion worker service
     if settings.video_engine_url:

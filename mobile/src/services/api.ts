@@ -116,6 +116,7 @@ export type HealthData = {
   database: string;
   database_backend: string;
   queue_mode: string;
+  manim_ready?: boolean;
   remotion_ready: boolean;
   ffmpeg_ready: boolean;
 };

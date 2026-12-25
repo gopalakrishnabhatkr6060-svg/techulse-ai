@@ -66,7 +66,7 @@ def init_db() -> None:
                 models.AppSettings(
                     voice="en-US-AndrewNeural",
                     language="English",
-                    video_template="TechPulse Dark 3D",
+                    video_template="Manim Scientific",
                     notifications_enabled=True,
                     auto_publish=False,
                 )
@@ -75,4 +75,6 @@ def init_db() -> None:
             existing_cfg = db.query(models.AppSettings).first()
             if existing_cfg and existing_cfg.voice == "en-US-Neural":
                 existing_cfg.voice = "en-US-AndrewNeural"
+            if existing_cfg and existing_cfg.video_template == "TechPulse Dark 3D":
+                existing_cfg.video_template = "Manim Scientific"
         db.commit()

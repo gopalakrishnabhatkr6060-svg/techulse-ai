@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
+import importlib.util
 from pathlib import Path
 import shutil
 from typing import Optional
@@ -56,6 +57,7 @@ async def health(db: Session = Depends(get_db)):
 
     engine_dir = Path(settings.video_engine_dir)
     remotion_ready = (engine_dir / "node_modules").exists()
+    manim_ready = importlib.util.find_spec("manim") is not None
     ffmpeg_ready = shutil.which("ffmpeg") is not None
 
     return {
@@ -66,6 +68,7 @@ async def health(db: Session = Depends(get_db)):
         if settings.database_url.startswith("postgresql")
         else "sqlite",
         "queue_mode": "celery+redis" if settings.use_celery else "local-worker",
+        "manim_ready": manim_ready,
         "remotion_ready": remotion_ready,
         "ffmpeg_ready": ffmpeg_ready,
     }

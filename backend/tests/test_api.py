@@ -1,9 +1,11 @@
+import ast
 import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services.manim_renderer import build_manim_scene_source
 from app.services.scripts import _clean_card_text, generate_script_and_scenes
 
 
@@ -25,6 +27,7 @@ class TechPulseBackendTests(unittest.TestCase):
         r_health = self.client.get("/api/health")
         self.assertEqual(r_health.status_code, 200)
         self.assertEqual(r_health.json()["status"], "healthy")
+        self.assertIn("manim_ready", r_health.json())
 
     def test_dashboard_and_news_flow(self) -> None:
         r_news = self.client.get("/api/news")
@@ -122,6 +125,45 @@ class TechPulseBackendTests(unittest.TestCase):
         )
         self.assertTrue(trimmed.endswith("."))
         self.assertFalse(trimmed.endswith("with low"))
+
+    def test_manim_scene_source_valid_python(self) -> None:
+        source = build_manim_scene_source(
+            {
+                "jobId": 1,
+                "theme": {
+                    "bg": "#070914",
+                    "accent": "#7C5CFC",
+                    "secondary": "#38BDF8",
+                    "highlight": "#C4B5FD",
+                },
+                "chartBars": [
+                    {"label": "Speed", "value": 85},
+                    {"label": "Efficiency", "value": 72},
+                ],
+                "heroImagePath": "",
+                "scenes": [
+                    {
+                        "id": "hook",
+                        "type": "hero_orbit",
+                        "badge": "AI BREAKTHROUGH",
+                        "headline_wrapped": "Open Reasoning Model",
+                        "body_wrapped": "Runs locally with low latency.",
+                        "durationInFrames": 150,
+                    },
+                    {
+                        "id": "takeaway",
+                        "type": "timeline_takeaway",
+                        "badge": "KEY TAKEAWAY",
+                        "headline_wrapped": "Faster Private AI",
+                        "body_wrapped": "Developers gain full control.",
+                        "durationInFrames": 150,
+                    },
+                ],
+            }
+        )
+        ast.parse(source)
+        self.assertNotIn("MathTex", source)
+        self.assertIn("TechPulseManimScene", source)
 
 
 if __name__ == "__main__":
