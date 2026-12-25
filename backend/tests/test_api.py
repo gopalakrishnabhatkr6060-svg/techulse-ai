@@ -10,7 +10,12 @@ from app.services.scripts import _clean_card_text, generate_script_and_scenes
 class TechPulseBackendTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.client = TestClient(app)
+        cls._ctx = TestClient(app)
+        cls.client = cls._ctx.__enter__()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._ctx.__exit__(None, None, None)
 
     def test_root_and_health(self) -> None:
         r_home = self.client.get("/")
